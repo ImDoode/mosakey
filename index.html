@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosakey - карманный хранитель паролей</title>
+<meta name="description" content="Mosakey хранит до 1000 паролей без облака и сам вводит их по Bluetooth как клавиатура. Запишитесь в лист ожидания.">
+<meta name="theme-color" content="#0b0b0a">
+<link rel="preload" href="fonts/golos-text-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-mono-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/intro.css">
+<link rel="stylesheet" href="css/landing.css">
+<script>
+  // Решаем до отрисовки, будет ли интро, чтобы лендинг не мелькнул перед ним.
+  // Та же логика в js/intro.js -> shouldPlayIntro().
+  (function () {
+    var q = new URLSearchParams(location.search).get('intro'), play;
+    if (q === '1') play = true;
+    else if (q === '0' || matchMedia('(prefers-reduced-motion: reduce)').matches) play = false;
+    else { try { play = !localStorage.getItem('mosakey:intro-seen'); } catch (e) { play = true; } }
+    if (play) document.documentElement.classList.add('intro-on');
+  })();
+</script>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three/three.module.min.js",
+    "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="site">
+
+  <header class="top">
+    <a class="logo" href="#top"><i></i>mosakey</a>
+    <nav>
+      <a href="#how" data-i18n="nav.how">Как работает</a>
+      <a href="#specs" data-i18n="nav.specs">Характеристики</a>
+      <a href="#faq" data-i18n="nav.faq">Вопросы</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="ru">RU</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <a class="btn" href="#waitlist" data-i18n="nav.cta">В лист ожидания</a>
+  </header>
+
+  <main>
+    <!-- Hero и шаги: слева текст, справа «липкая» 3D-модель, экран которой меняется по шагам -->
+    <section class="stage" id="top">
+      <div class="stage__view" aria-hidden="true">
+        <div class="shadow"></div>
+        <div class="canvas" id="viewer"></div>
+        <div class="hint" data-i18n="hero.drag">Потяните, чтобы повернуть</div>
+      </div>
+
+      <div class="stage__flow">
+        <div class="chapter hero eink" data-pose="hero">
+          <h1 data-i18n="hero.title">Пароли, которым некуда утечь</h1>
+          <p class="lead" data-i18n="hero.lead">Mosakey - карманный хранитель на 1000 паролей. Без облака и без интернета. Нажмите OK, и он сам введёт пароль, как клавиатура.</p>
+          <div><a class="btn solid" href="#waitlist" data-i18n="hero.cta">Записаться в лист ожидания</a></div>
+          <ul class="facts" id="facts"></ul>
+        </div>
+
+        <div id="how"></div>
+        <div class="chapter step eink" data-pose="sync" data-step="s1">
+          <div class="n" data-i18n="steps.s1.n">01</div>
+          <h2 data-i18n="steps.s1.title">Добавьте пароли с телефона</h2>
+          <p data-i18n="steps.s1.text"></p>
+        </div>
+        <div class="chapter step eink" data-pose="pin" data-step="s2">
+          <div class="n" data-i18n="steps.s2.n">02</div>
+          <h2 data-i18n="steps.s2.title">Разблокируйте PIN-кодом</h2>
+          <p data-i18n="steps.s2.text"></p>
+        </div>
+        <div class="chapter step eink" data-pose="send" data-step="s3">
+          <div class="n" data-i18n="steps.s3.n">03</div>
+          <h2 data-i18n="steps.s3.title">Выберите сайт и нажмите OK</h2>
+          <p data-i18n="steps.s3.text"></p>
+          <div class="login" aria-hidden="true">
+            <div class="site"><span data-i18n="steps.formSite">github.com</span><span>https</span></div>
+            <label data-i18n="steps.formLogin">Логин</label>
+            <div class="field">e.rymarev</div>
+            <label data-i18n="steps.formPass">Пароль</label>
+            <div class="field" id="passField"><span id="passDots"></span><span class="caret"></span></div>
+            <div class="go" data-i18n="steps.formBtn">Войти</div>
+          </div>
+        </div>
+        <div class="chapter step eink" data-pose="lock" data-step="s4">
+          <div class="n" data-i18n="steps.s4.n">04</div>
+          <h2 data-i18n="steps.s4.title">Ошибка PIN? Блокировка</h2>
+          <p data-i18n="steps.s4.text"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Нечему утекать -->
+    <section class="zero night eink">
+      <div class="dots"></div>
+      <div class="in">
+        <h2 data-i18n="zero.title">Нечему утекать</h2>
+        <ul id="zeros"></ul>
+        <p data-i18n="zero.text"></p>
+      </div>
+    </section>
+
+    <!-- Размер -->
+    <section class="size eink">
+      <div class="in">
+        <div>
+          <h2 data-i18n="size.title">Меньше банковской карты</h2>
+          <p data-i18n="size.text"></p>
+        </div>
+        <figure>
+          <!-- масштаб 3.5 px на мм -->
+          <svg viewBox="0 0 190 300" role="img" aria-labelledby="sizeCap">
+            <rect x="0.75" y="0.75" width="189" height="299.6" rx="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 5"/>
+            <rect x="11.5" y="15" width="168" height="273" rx="23" fill="currentColor"/>
+            <rect x="34" y="33" width="123" height="137" rx="3" fill="#dfddd5"/>
+            <g fill="#dfddd5">
+              <circle cx="43" cy="234" r="14" opacity=".14"/><circle cx="78" cy="234" r="14" opacity=".14"/>
+              <circle cx="113" cy="234" r="14" opacity=".14"/><circle cx="148" cy="234" r="14" opacity=".14"/>
+            </g>
+          </svg>
+          <figcaption id="sizeCap"><span data-i18n="size.card">Банковская карта 54 × 85,6 мм</span><span class="dev" data-i18n="size.device">Mosakey 48 × 78 мм</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Техпаспорт -->
+    <section class="specs" id="specs">
+      <div class="sheet eink">
+        <header><h2 data-i18n="specs.title">Техпаспорт</h2><span data-i18n="specs.rev">Предварительные характеристики</span></header>
+        <dl id="specRows"></dl>
+      </div>
+    </section>
+
+    <!-- Вопросы -->
+    <section class="faq" id="faq">
+      <div class="in">
+        <h2 data-i18n="faq.title">Вопросы</h2>
+        <div id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- Лист ожидания -->
+    <section class="wait night eink" id="waitlist">
+      <div class="in">
+        <h2 data-i18n="waitlist.title">Будьте первыми</h2>
+        <p data-i18n="waitlist.text"></p>
+        <form id="waitForm" novalidate>
+          <input type="email" name="email" autocomplete="email" required data-i18n-attr="placeholder:waitlist.placeholder; aria-label:waitlist.placeholder">
+          <button class="btn" type="submit" data-i18n="waitlist.button">Записаться</button>
+        </form>
+        <div class="msg" id="waitMsg" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot night">
+    <span>Mosakey, 2026</span>
+    <button type="button" id="replay" data-i18n="footer.replay">Посмотреть интро ещё раз</button>
+    <span class="note" data-i18n="footer.note"></span>
+  </footer>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
