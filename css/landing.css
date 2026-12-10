@@ -21,6 +21,11 @@
 .top .btn { min-height: 40px; font-size: 14px; padding: 0 16px; }
 .top .btn:hover { background: #fff; color: #000; }
 
+/* сплошная подложка шапки (только на мобильных): Safari 26 красит ею зону адресной строки,
+   чтобы под ней не просвечивал прокручиваемый контент */
+.top-bg { display: none; position: fixed; inset: 0 0 auto; height: 64px; z-index: 49; background: var(--paper); transition: background-color .2s; pointer-events: none; }
+.top-bg.dark { background: var(--night); }
+
 /* ---- e-ink обновление блока ---- */
 .eink { position: relative; }
 .eink.refresh::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; animation: refresh .34s steps(1) forwards; }
@@ -139,6 +144,7 @@
 @media (max-width: 760px) {
   .top { gap: 12px; }
   .top .btn { display: none; }
+  .top-bg { display: block; }
   .lang { margin-left: auto; }
   .stage { grid-template-columns: 1fr; padding: 0; }
   .stage__view { grid-column: 1; height: 46svh; top: 0; z-index: 2; background: var(--paper); box-shadow: 0 14px 18px -12px var(--paper); }

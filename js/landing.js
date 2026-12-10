@@ -19,6 +19,17 @@ export function initLanding() {
     location.href = location.pathname + (lang !== 'ru' ? `?lang=${lang}` : '');
   });
   initStage();
+  initTopBg();
+}
+
+// ---------- подложка шапки: тёмная, когда под шапкой тёмная секция ----------
+function initTopBg() {
+  const bg = $('.top-bg'), under = new Set();
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) e.isIntersecting ? under.add(e.target) : under.delete(e.target);
+    bg.classList.toggle('dark', under.size > 0);
+  }, { rootMargin: '0px 0px -99% 0px' }); // тонкая полоса у верха окна
+  document.querySelectorAll('.night').forEach(s => io.observe(s));
 }
 
 // ---------- списки из словаря ----------
