@@ -7,7 +7,7 @@ import { buildDevice, drawScreen, TEX } from './device.js';
 
 // Положения устройства для разных блоков страницы (повороты в радианах)
 export const POSES = {
-  hero: { x: 1.02, y: -0.5, z: 0.32, s: 1 },
+  hero: { x: 1.32, y: -0.28, z: 0.16, s: 1 },
   sync: { x: 1.2, y: 0.42, z: -0.18, s: 1 },
   pin: { x: 1.42, y: 0.0, z: 0.0, s: 1.05 },
   send: { x: 1.18, y: -0.32, z: 0.12, s: 1 },
